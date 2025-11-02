@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Café</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .mood-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mood-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .mood-card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .mood-emoji {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .mood-label {
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .drink-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .drink-price {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .customization-section {
+            margin: 20px 0;
+        }
+
+        .custom-option {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .custom-option h3 {
+            font-size: 1em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+        }
+
+        .option-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .total-amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .success-message h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .sales-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .sales-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ Mood Café</h1>
+            <p>Find your perfect drink based on your mood</p>
+        </div>
+
+        <div class="content">
+            <!-- Screen 1: Mood Selection -->
+            <div id="moodScreen" class="screen active">
+                <h2 style="text-align: center; margin-bottom: 10px; color: #333;">How are you feeling today?</h2>
+                <div class="mood-grid">
+                    <div class="mood-card" data-mood="1">
+                        <div class="mood-emoji">😄</div>
+                        <div class="mood-label">Happy</div>
+                    </div>
+                    <div class="mood-card" data-mood="2">
+                        <div class="mood-emoji">😴</div>
+                        <div class="mood-label">Tired</div>
+                    </div>
+                    <div class="mood-card" data-mood="3">
+                        <div class="mood-emoji">😢</div>
+                        <div class="mood-label">Sad</div>
+                    </div>
+                    <div class="mood-card" data-mood="4">
+                        <div class="mood-emoji">😌</div>
+                        <div class="mood-label">Calm</div>
+                    </div>
+                    <div class="mood-card" data-mood="5">
+                        <div class="mood-emoji">💔</div>
+                        <div class="mood-label">Heartbroken</div>
+                    </div>
+                    <div class="mood-card" data-mood="6">
+                        <div class="mood-emoji">😥</div>
+                        <div class="mood-label">Anxious</div>
+                    </div>
+                    <div class="mood-card" data-mood="7">
+                        <div class="mood-emoji">😔</div>
+                        <div class="mood-label">Depressed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 2: Customization -->
+            <div id="customScreen" class="screen">
+                <div class="recommendation">
+                    <div class="drink-name" id="drinkName">Caramel Latte</div>
+                    <div class="drink-price">Base Price: ₱<span id="basePrice">40</span></div>
+                </div>
+
+                <div class="customization-section">
+                    <div class="custom-option">
+                        <h3>Choose Size</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" data-size="10">Small<br>+10</button>
+                            <button class="option-btn" data-size="20">Medium<br>+₱20</button>
+                            <button class="option-btn" data-size="30">Large<br>+₱30</button>
+                        </div>
+                    </div>
+
+                    <div class="custom-option">
+                        <h3>Extra Sugar?</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" data-sugar="0">No</button>
+                            <button class="option-btn" data-sugar="10">Yes (+₱10)</button>
+                        </div>
+                    </div>
+
+                    <div class="custom-option">
+                        <h3>Add Milk/Cream?</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" data-milk="0">No</button>
+                            <button class="option-btn" data-milk="10">Yes (+₱10)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-label">Your Total</div>
+                    <div class="total-amount">₱<span id="totalPrice">40</span></div>
+                </div>
+
+                <button class="btn-primary" onclick="placeOrder()">Place Order</button>
+            </div>
+
+            <!-- Screen 3: Success -->
+            <div id="successScreen" class="screen">
+                <div class="success-message">
+                    <div class="success-icon">✅</div>
+                    <h2>Order Placed Successfully!</h2>
+                    <p style="color: #666; margin-bottom: 20px;">Thank you for visiting Mood Café!</p>
+                    
+                    <div class="sales-info">
+                        <div class="sales-row">
+                            <span>Your Order:</span>
+                            <span style="font-weight: bold;">₱<span id="orderAmount">0</span></span>
+                        </div>
+                        <div class="sales-row">
+                            <span>📊 Total Sales:</span>
+                            <span style="font-weight: bold;">₱<span id="totalSales">0</span></span>
+                        </div>
+                    </div>
+
+                    <button class="btn-secondary" onclick="startOver()">Order Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const drinks = {
+            1: {name: "Caramel Latte", price: 40},
+            2: {name: "Espresso Shot", price: 40},
+            3: {name: "Hot Chocolate", price: 60},
+            4: {name: "Green Tea", price: 35},
+            5: {name: "Caramel Espresso", price: 50},
+            6: {name: "Mocha Latte", price: 40},
+            7: {name: "Caffe Macchiato", price: 50}
+        };
+
+        let selectedMood = null;
+        let basePrice = 40;
+        let sizePrice = 0;
+        let sugarPrice = 0;
+        let milkPrice = 0;
+
+        // Mood selection
+        document.querySelectorAll('.mood-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.mood-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedMood = this.dataset.mood;
+                
+                setTimeout(() => {
+                    const drink = drinks[selectedMood] || {name: "Americano Latte", price: 50};
+                    document.getElementById('drinkName').textContent = drink.name;
+                    document.getElementById('basePrice').textContent = drink.price;
+                    basePrice = drink.price;
+                    updateTotal();
+                    showScreen('customScreen');
+                }, 300);
+            });
+        });
+
+        // Size selection
+        document.querySelectorAll('[data-size]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                sizePrice = parseInt(this.dataset.size);
+                updateTotal();
+            });
+        });
+
+        // Sugar selection
+        document.querySelectorAll('[data-sugar]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-sugar]').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                sugarPrice = parseInt(this.dataset.sugar);
+                updateTotal();
+            });
+        });
+
+        // Milk selection
+        document.querySelectorAll('[data-milk]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-milk]').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                milkPrice = parseInt(this.dataset.milk);
+                updateTotal();
+            });
+        });
+
+        function updateTotal() {
+            const total = basePrice + sizePrice + sugarPrice + milkPrice;
+            document.getElementById('totalPrice').textContent = total;
+        }
+
+        function placeOrder() {
+            const total = basePrice + sizePrice + sugarPrice + milkPrice;
+            
+            // Get current sales
+            let sales = parseFloat(localStorage.getItem('totalSales') || '0');
+            sales += total;
+            localStorage.setItem('totalSales', sales.toFixed(2));
+
+            document.getElementById('orderAmount').textContent = total.toFixed(2);
+            document.getElementById('totalSales').textContent = sales.toFixed(2);
+            
+            showScreen('successScreen');
+        }
+
+        function startOver() {
+            sizePrice = 0;
+            sugarPrice = 0;
+            milkPrice = 0;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector('[data-size="0"]').classList.add('selected');
+            document.querySelector('[data-sugar="0"]').classList.add('selected');
+            document.querySelector('[data-milk="0"]').classList.add('selected');
+            showScreen('moodScreen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize total sales display
+        window.addEventListener('load', () => {
+            const sales = localStorage.getItem('totalSales') || '0';
+            document.getElementById('totalSales').textContent = parseFloat(sales).toFixed(2);
+        });
+    </script>
+</body>
+</html>
